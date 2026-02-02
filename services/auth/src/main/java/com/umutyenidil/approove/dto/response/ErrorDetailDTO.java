@@ -9,6 +9,8 @@ public record ErrorDetailDTO(
         String message
 ) {
     public enum ErrorType {
-        SERVER
+        SERVER,
+        VALIDATION,
+        NOT_FOUND
     }
 }

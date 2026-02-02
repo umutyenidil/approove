@@ -3,12 +3,18 @@ package com.umutyenidil.approove.exception;
 import com.umutyenidil.approove.dto.response.ErrorDetailDTO;
 import com.umutyenidil.approove.dto.response.ErrorResponseDTO;
 import jakarta.servlet.http.HttpServletRequest;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
+
+import java.util.List;
 
 @RestControllerAdvice
+@Slf4j
 public class AuthExceptionHandler {
 
     @ExceptionHandler(InternalServerException.class)
@@ -27,10 +33,50 @@ public class AuthExceptionHandler {
         return new ResponseEntity<>(errorResponse, HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
-    @ExceptionHandler(Exception.class)
-    public ResponseEntity<ErrorResponseDTO> handleGlobalException(
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ErrorResponseDTO> handleMethodArgumentNotValidException(MethodArgumentNotValidException exception) {
+        List<ErrorDetailDTO> errorDetails = exception.getBindingResult()
+                .getFieldErrors()
+                .stream()
+                .map(fieldError -> ErrorDetailDTO.builder()
+                        .type(ErrorDetailDTO.ErrorType.VALIDATION)
+                        .subject(fieldError.getField())
+                        .message(fieldError.getDefaultMessage())
+                        .build()
+                )
+                .toList();
+
+        ErrorResponseDTO response = ErrorResponseDTO.of(errorDetails);
+
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(response);
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ErrorResponseDTO> handleNoResourceFoundException(
             Exception ex,
             HttpServletRequest request) {
+
+        log.error(ex.getLocalizedMessage());
+
+        ErrorResponseDTO errorResponse = ErrorResponseDTO.of(
+                ErrorDetailDTO.builder()
+                        .type(ErrorDetailDTO.ErrorType.NOT_FOUND)
+                        .subject("CLIENT")
+                        .message("The endpoint you are looking for doesn't exist. Check your HTTP method and URL.")
+                        .build()
+        );
+
+        return new ResponseEntity<>(errorResponse, HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ErrorResponseDTO> handleException(
+            Exception ex,
+            HttpServletRequest request) {
+
+        log.error(ex.getLocalizedMessage());
 
         ErrorResponseDTO errorResponse = ErrorResponseDTO.of(
                 ErrorDetailDTO.builder()
