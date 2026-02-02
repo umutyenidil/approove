@@ -25,4 +25,13 @@ public class AuthController {
 
         return ResponseEntity.ok(SuccessResponseDTO.of(result));
     }
+
+    @DeleteMapping("/logout")
+    public ResponseEntity<?> logout(
+            @RequestHeader("Authorization") String bearerToken
+    ) {
+        authService.logout(bearerToken.substring(7));
+
+        return ResponseEntity.noContent().build();
+    }
 }
