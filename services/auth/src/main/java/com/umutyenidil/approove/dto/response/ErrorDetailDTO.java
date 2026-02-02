@@ -4,13 +4,13 @@ import lombok.Builder;
 
 @Builder
 public record ErrorDetailDTO(
-        ErrorType type,
+        Type type,
         String subject,
         String message
 ) {
-    public enum ErrorType {
+    public enum Type {
         SERVER,
         VALIDATION,
-        NOT_FOUND
+        CLIENT, NOT_FOUND
     }
 }

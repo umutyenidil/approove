@@ -23,7 +23,7 @@ public class ErrorResponseDTO extends BaseResponseDTO {
         return of(List.of(error));
     }
 
-    public static ErrorResponseDTO of(ErrorDetailDTO.ErrorType type, String subject, String message) {
+    public static ErrorResponseDTO of(ErrorDetailDTO.Type type, String subject, String message) {
         return of(ErrorDetailDTO.builder()
                 .type(type)
                 .subject(subject)

@@ -6,6 +6,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -24,7 +25,7 @@ public class AuthExceptionHandler {
 
         ErrorResponseDTO errorResponse = ErrorResponseDTO.of(
                 ErrorDetailDTO.builder()
-                        .type(ErrorDetailDTO.ErrorType.SERVER)
+                        .type(ErrorDetailDTO.Type.SERVER)
                         .subject("SERVER")
                         .message("Something went wrong on the server, please try again.")
                         .build()
@@ -39,7 +40,7 @@ public class AuthExceptionHandler {
                 .getFieldErrors()
                 .stream()
                 .map(fieldError -> ErrorDetailDTO.builder()
-                        .type(ErrorDetailDTO.ErrorType.VALIDATION)
+                        .type(ErrorDetailDTO.Type.VALIDATION)
                         .subject(fieldError.getField())
                         .message(fieldError.getDefaultMessage())
                         .build()
@@ -58,11 +59,9 @@ public class AuthExceptionHandler {
             Exception ex,
             HttpServletRequest request) {
 
-        log.error(ex.getLocalizedMessage());
-
         ErrorResponseDTO errorResponse = ErrorResponseDTO.of(
                 ErrorDetailDTO.builder()
-                        .type(ErrorDetailDTO.ErrorType.NOT_FOUND)
+                        .type(ErrorDetailDTO.Type.NOT_FOUND)
                         .subject("CLIENT")
                         .message("The endpoint you are looking for doesn't exist. Check your HTTP method and URL.")
                         .build()
@@ -71,16 +70,32 @@ public class AuthExceptionHandler {
         return new ResponseEntity<>(errorResponse, HttpStatus.NOT_FOUND);
     }
 
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ErrorResponseDTO> handleHttpMessageNotReadableException(
+            Exception ex,
+            HttpServletRequest request) {
+
+        ErrorResponseDTO errorResponse = ErrorResponseDTO.of(
+                ErrorDetailDTO.builder()
+                        .type(ErrorDetailDTO.Type.CLIENT)
+                        .subject("MALFORMED_JSON")
+                        .message("The provided JSON input is invalid or malformed.")
+                        .build()
+        );
+
+        return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponseDTO> handleException(
             Exception ex,
             HttpServletRequest request) {
 
-        log.error(ex.getLocalizedMessage());
+        log.error(ex.toString());
 
         ErrorResponseDTO errorResponse = ErrorResponseDTO.of(
                 ErrorDetailDTO.builder()
-                        .type(ErrorDetailDTO.ErrorType.SERVER)
+                        .type(ErrorDetailDTO.Type.SERVER)
                         .subject("SERVER")
                         .message("An unexpected error occurred. Please contact support if the problem persists.")
                         .build()
