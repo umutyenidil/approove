@@ -7,6 +7,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -19,9 +20,7 @@ import java.util.List;
 public class AuthExceptionHandler {
 
     @ExceptionHandler(InternalServerException.class)
-    public ResponseEntity<ErrorResponseDTO> handleInternalServerException(
-            InternalServerException ex,
-            HttpServletRequest request) {
+    public ResponseEntity<ErrorResponseDTO> handleInternalServerException() {
 
         ErrorResponseDTO errorResponse = ErrorResponseDTO.of(
                 ErrorDetailDTO.builder()
@@ -35,7 +34,9 @@ public class AuthExceptionHandler {
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ErrorResponseDTO> handleMethodArgumentNotValidException(MethodArgumentNotValidException exception) {
+    public ResponseEntity<ErrorResponseDTO> handleMethodArgumentNotValidException(
+            MethodArgumentNotValidException exception
+    ) {
         List<ErrorDetailDTO> errorDetails = exception.getBindingResult()
                 .getFieldErrors()
                 .stream()
@@ -55,9 +56,7 @@ public class AuthExceptionHandler {
     }
 
     @ExceptionHandler(NoResourceFoundException.class)
-    public ResponseEntity<ErrorResponseDTO> handleNoResourceFoundException(
-            Exception ex,
-            HttpServletRequest request) {
+    public ResponseEntity<ErrorResponseDTO> handleNoResourceFoundException() {
 
         ErrorResponseDTO errorResponse = ErrorResponseDTO.of(
                 ErrorDetailDTO.builder()
@@ -71,9 +70,7 @@ public class AuthExceptionHandler {
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<ErrorResponseDTO> handleHttpMessageNotReadableException(
-            Exception ex,
-            HttpServletRequest request) {
+    public ResponseEntity<ErrorResponseDTO> handleHttpMessageNotReadableException() {
 
         ErrorResponseDTO errorResponse = ErrorResponseDTO.of(
                 ErrorDetailDTO.builder()
@@ -86,12 +83,42 @@ public class AuthExceptionHandler {
         return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
     }
 
+    @ExceptionHandler(BadCredentialsException.class)
+    public ResponseEntity<ErrorResponseDTO> handleBadCredentialsException() {
+
+        ErrorResponseDTO errorResponse = ErrorResponseDTO.of(
+                ErrorDetailDTO.builder()
+                        .type(ErrorDetailDTO.Type.AUTH)
+                        .subject("INVALID_CREDENTIALS")
+                        .message("The email or password provided is incorrect.")
+                        .build()
+        );
+
+        return new ResponseEntity<>(errorResponse, HttpStatus.UNAUTHORIZED);
+    }
+
+    @ExceptionHandler(ConflictException.class)
+    public ResponseEntity<ErrorResponseDTO> handleConflictException(
+            ConflictException exception
+    ) {
+
+        ErrorResponseDTO errorResponse = ErrorResponseDTO.of(
+                ErrorDetailDTO.builder()
+                        .type(ErrorDetailDTO.Type.CONFLICT)
+                        .subject(exception.getSubject())
+                        .message(exception.getMessage())
+                        .build()
+        );
+
+        return new ResponseEntity<>(errorResponse, HttpStatus.CONFLICT);
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponseDTO> handleException(
-            Exception ex,
-            HttpServletRequest request) {
+            Exception exception
+    ) {
 
-        log.error(ex.toString());
+        log.error(exception.toString());
 
         ErrorResponseDTO errorResponse = ErrorResponseDTO.of(
                 ErrorDetailDTO.builder()

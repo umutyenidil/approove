@@ -1,7 +1,7 @@
 package com.umutyenidil.approove.security;
 
-import com.umutyenidil.approove.service.JwtService;
-import com.umutyenidil.approove.service.RedisBlacklistService;
+import com.umutyenidil.approove.service.JWTService;
+import com.umutyenidil.approove.service.TokenBlacklistService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -23,9 +23,9 @@ import org.springframework.web.servlet.HandlerExceptionResolver;
 @Service
 public class JwtFilter extends OncePerRequestFilter {
 
-    private final JwtService jwtService;
+    private final JWTService jwtService;
     private final UserDetailsService userDetailsService;
-    private final RedisBlacklistService redisBlacklistService;
+    private final TokenBlacklistService redisTokenBlacklistService;
     private final HandlerExceptionResolver handlerExceptionResolver;
 
     @Override
@@ -56,7 +56,7 @@ public class JwtFilter extends OncePerRequestFilter {
             jwt = authorizationHeader.substring(7);
             email = jwtService.extractEmail(jwt);
 
-            if (redisBlacklistService.contains(jwt)) {
+            if (redisTokenBlacklistService.contains(jwt)) {
 //                throw new SingleException(
 //                        ErrorDetail.Type.AUTH,
 //                        "server",

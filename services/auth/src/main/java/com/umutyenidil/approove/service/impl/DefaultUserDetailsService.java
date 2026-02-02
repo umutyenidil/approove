@@ -1,4 +1,4 @@
-package com.umutyenidil.approove.service;
+package com.umutyenidil.approove.service.impl;
 
 import com.umutyenidil.approove.entity.Auth;
 import com.umutyenidil.approove.repository.AuthRepository;
@@ -10,7 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
-public class UserDetailsServiceImpl implements UserDetailsService {
+public class DefaultUserDetailsService implements UserDetailsService {
 
     private final AuthRepository authRepository;
 

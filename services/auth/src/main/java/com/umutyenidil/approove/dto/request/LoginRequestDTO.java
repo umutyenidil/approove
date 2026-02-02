@@ -5,7 +5,7 @@ import jakarta.validation.constraints.NotEmpty;
 import lombok.Builder;
 
 @Builder
-public record LoginRequest(
+public record LoginRequestDTO(
         @NotEmpty(message = "{error.auth.validation.email.notempty}")
         @Email(message = "{error.auth.validation.email}")
         String email,

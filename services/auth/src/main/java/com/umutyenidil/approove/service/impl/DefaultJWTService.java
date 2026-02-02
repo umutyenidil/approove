@@ -1,6 +1,7 @@
-package com.umutyenidil.approove.service;
+package com.umutyenidil.approove.service.impl;
 
 import com.umutyenidil.approove.entity.Auth;
+import com.umutyenidil.approove.service.JWTService;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
@@ -18,7 +19,7 @@ import java.util.Map;
 import java.util.function.Function;
 
 @Service
-public class JwtService {
+public class DefaultJWTService implements JWTService {
 
     @Value("${application.security.jwt.accessTokenExpiration}")
     private long accessTokenExpiration;

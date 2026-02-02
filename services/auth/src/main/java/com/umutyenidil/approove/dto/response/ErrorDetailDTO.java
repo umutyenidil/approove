@@ -11,6 +11,6 @@ public record ErrorDetailDTO(
     public enum Type {
         SERVER,
         VALIDATION,
-        CLIENT, NOT_FOUND
+        CLIENT, AUTH, CONFLICT, NOT_FOUND
     }
 }

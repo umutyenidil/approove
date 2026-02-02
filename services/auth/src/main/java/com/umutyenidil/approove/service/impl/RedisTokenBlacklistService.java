@@ -1,5 +1,6 @@
-package com.umutyenidil.approove.service;
+package com.umutyenidil.approove.service.impl;
 
+import com.umutyenidil.approove.service.TokenBlacklistService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -11,18 +12,15 @@ import java.time.Instant;
 @Service
 @RequiredArgsConstructor
 @Slf4j
-public class RedisBlacklistService {
+public class RedisTokenBlacklistService implements TokenBlacklistService {
 
     private final StringRedisTemplate redis;
 
     public void add(String token, Instant expiresAt) {
-        log.info("test 1");
         if (token == null || expiresAt == null) return;
         Duration ttl = Duration.between(Instant.now(), expiresAt);
-        log.info("test 2");
         if (ttl.isNegative() || ttl.isZero()) return;
         redis.opsForValue().set(token, "revoked", ttl);
-        log.info("test 3");
     }
 
     public boolean contains(String token) {
